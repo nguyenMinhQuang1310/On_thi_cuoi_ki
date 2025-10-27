@@ -1,0 +1,90 @@
+﻿@using X.PagedList
+@using X.PagedList.Mvc.Core
+@model IPagedList<On_thi_cuoi_ki.Models.BandGenreViewModel>
+
+@{
+    ViewData["Title"] = "Bands";
+    string curSortBy = ViewBag.SortBy as string ?? "Name";
+    string curSortDir = ViewBag.SortDir as string ?? "asc";
+    string currentFilter = ViewBag.CurrentFilter as string;
+    int pageSize = ViewBag.PageSize ?? 4;
+
+    string NextDir(string col) => (curSortBy == col && curSortDir == "asc") ? "desc" : "asc";
+    Func<string, string> Arrow = col => curSortBy == col ? (curSortDir == "asc" ? " ↑" : " ↓") : "";
+}
+
+<h1>Bands</h1>
+
+<form method="get" class="mb-3">
+    <div class="input-group">
+        <input type="text" name="searchString" class="form-control" value="@currentFilter" placeholder="Tìm theo Date (yyyy-MM-dd), Duration, Price..." />
+        <button type="submit" class="btn btn-primary">Search</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Clear</a>
+    </div>
+</form>
+
+<p>
+    <a asp-action="Create">Create New</a>
+</p>
+<table class="table">
+    <thead>
+        <tr>
+            <th>
+                <a asp-action="Index" asp-route-searchString="@currentFilter"
+                   asp-route-sortBy="Name" asp-route-sortDir="@NextDir("Name")"
+                   asp-route-pageNumber="1">Name @Arrow("Name")</a>
+            </th>
+            <th>
+                <a asp-action="Index" asp-route-searchString="@currentFilter"
+                   asp-route-sortBy="FormedYear" asp-route-sortDir="@NextDir("FormedYear")"
+                   asp-route-pageNumber="1">FormedYear (h) @Arrow("FormedYear")</a>
+            </th>
+            <th>
+                <a asp-action="Index" asp-route-searchString="@currentFilter"
+                   asp-route-sortBy="Members" asp-route-sortDir="@NextDir("Members")"
+                   asp-route-pageNumber="1">Members @Arrow("Members")</a>
+            </th>
+            <th>
+                <a asp-action="Index" asp-route-searchString="@currentFilter"
+                   asp-route-sortBy="GenreName" asp-route-sortDir="@NextDir("GenreName")"
+                   asp-route-pageNumber="1">GenreName @Arrow("GenreName")</a>
+            </th>
+            <th>
+                <a asp-action="Index" asp-route-searchString="@currentFilter"
+                   asp-route-sortBy="Characteristics" asp-route-sortDir="@NextDir("Characteristics")"
+                   asp-route-pageNumber="1">Characteristics @Arrow("Characteristics")</a>
+            </th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+@foreach (var item in Model) {
+        <tr>
+            <td>
+                @Html.DisplayFor(modelItem => item.Name)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.FormedYear)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.Members)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.GenreName)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.Characteristics)
+            </td>
+            <td>
+                <a asp-action="Edit" asp-route-id="@item.BandId">Edit</a> |
+                <a asp-action="Details" asp-route-id="@item.BandId">Details</a> |
+                <a asp-action="Delete" asp-route-id="@item.BandId">Delete</a>
+            </td>
+        </tr>
+}
+    </tbody>
+</table>
+
+<div>
+    @Html.PagedListPager(Model, page => Url.Action("Index", new { pageNumber = page, searchString = currentFilter, sortBy = curSortBy, sortDir = curSortDir }))
+</div>
